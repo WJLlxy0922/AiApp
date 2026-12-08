@@ -45,10 +45,10 @@ public class BookingTools {
             @ToolParam(description = "预订日期，格式 yyyy-MM-dd") String date) {
         try {
             Order order = bookingService.book(customerName, phone, date);
-            return "预订成功。订单号：" + order.getId()
+            return "预订成功。订单号：" + order.getOrderNo()
                     + "，钓位：" + order.getSpotNumber() + "号"
                     + "，顾客：" + order.getCustomerName()
-                    + "，日期：" + order.getDate() + "。";
+                    + "，日期：" + order.getBookingDate() + "。";
         } catch (IllegalArgumentException e) {
             return "预订失败：" + e.getMessage();
         }
@@ -56,10 +56,10 @@ public class BookingTools {
 
     @Tool(name = "cancel_order",
             description = "按订单号取消一个已预订的订单，释放对应钓位。")
-    public String cancelOrder(@ToolParam(description = "订单号") String orderId) {
+    public String cancelOrder(@ToolParam(description = "订单号") String orderNo) {
         try {
-            Order order = bookingService.cancel(orderId);
-            return "已取消订单 " + order.getId() + "，钓位 " + order.getSpotNumber() + "号已释放。";
+            Order order = bookingService.cancel(orderNo);
+            return "已取消订单 " + order.getOrderNo() + "，钓位 " + order.getSpotNumber() + "号已释放。";
         } catch (IllegalArgumentException e) {
             return "取消失败：" + e.getMessage();
         }
@@ -67,14 +67,14 @@ public class BookingTools {
 
     @Tool(name = "query_order",
             description = "按订单号查询订单的预订状态与详情。")
-    public String queryOrder(@ToolParam(description = "订单号") String orderId) {
+    public String queryOrder(@ToolParam(description = "订单号") String orderNo) {
         try {
-            Order order = bookingService.findOrder(orderId);
-            return "订单号：" + order.getId()
+            Order order = bookingService.findOrder(orderNo);
+            return "订单号：" + order.getOrderNo()
                     + "，钓位：" + order.getSpotNumber() + "号"
                     + "，顾客：" + order.getCustomerName()
                     + "，手机号：" + order.getPhone()
-                    + "，日期：" + order.getDate()
+                    + "，日期：" + order.getBookingDate()
                     + "，状态：" + order.getStatus();
         } catch (IllegalArgumentException e) {
             return "查询失败：" + e.getMessage();
