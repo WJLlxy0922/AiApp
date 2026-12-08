@@ -11,6 +11,7 @@ import reactor.core.publisher.Flux;
 public class ChatService {
 
     private final ChatClient chatClient;
+    
 
     public ChatService(ChatClient.Builder builder) {
         this.chatClient = builder.build();
