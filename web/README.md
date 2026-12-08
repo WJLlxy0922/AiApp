@@ -15,11 +15,26 @@
 
 **1. 起后端**（必须先，端口 8080）
 
+最简单：在项目根目录运行一键脚本（会自动设置 `JAVA_HOME` 和 `DEEPSEEK_API_KEY`）
+
+```powershell
+.\run.ps1
+```
+
+> 首次运行若提示「禁止运行脚本」，先执行一次：
+> `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`
+
+手动方式（等价）：
+
 ```powershell
 $env:JAVA_HOME="E:\2_projectQingLv\jdk\jdk-17.0.20"
+$env:DEEPSEEK_API_KEY="sk-你的密钥"   # 从 https://platform.deepseek.com/api_keys 获取
 mvn spring-boot:run
 # 或： mvn -DskipTests package; java -jar target\AiApp-0.0.1-SNAPSHOT.jar
 ```
+
+> API Key 从环境变量 `DEEPSEEK_API_KEY` 读取；一键脚本则从根目录 `.env` 文件读取。
+> `.env` 已被 `.gitignore` 忽略，不会提交到 Git。
 
 **2. 起前端**
 
