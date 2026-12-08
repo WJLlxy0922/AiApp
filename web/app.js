@@ -12,6 +12,7 @@
   'use strict';
 
   var STORAGE_KEY = 'aiapp.console';
+  var CONVERSATION_KEY = 'aiapp.conversationId';
 
   // ------------------------------------------------------------------ 状态 --
   var state = {
@@ -21,6 +22,29 @@
     controller: null,    // AbortController
     stick: true          // 是否自动吸底
   };
+
+  // 会话 ID：同一会话内所有消息共享一个 ID，后端据此记住多轮上下文
+  var conversationId = null;
+
+  function newConversationId() {
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    return 'c-' + Date.now() + '-' + Math.random().toString(36).slice(2, 10);
+  }
+
+  function loadConversationId() {
+    try {
+      var saved = localStorage.getItem(CONVERSATION_KEY);
+      if (saved) return saved;
+    } catch (e) { /* 忽略 */ }
+    var id = newConversationId();
+    try { localStorage.setItem(CONVERSATION_KEY, id); } catch (e) { /* 忽略 */ }
+    return id;
+  }
+
+  function resetConversation() {
+    conversationId = newConversationId();
+    try { localStorage.setItem(CONVERSATION_KEY, conversationId); } catch (e) { /* 忽略 */ }
+  }
 
   // ------------------------------------------------------------------ 元素 --
   var el = {
@@ -214,7 +238,7 @@
     return fetch(base + '/api/chat', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ message: text }),
+      body: JSON.stringify({ message: text, conversationId: conversationId }),
       signal: state.controller.signal
     })
       .then(function (res) {
@@ -289,7 +313,7 @@
         'Content-Type': 'application/json',
         'Accept': 'text/event-stream'
       },
-      body: JSON.stringify({ message: text }),
+      body: JSON.stringify({ message: text, conversationId: conversationId }),
       signal: state.controller.signal
     })
       .then(function (res) {
@@ -467,6 +491,7 @@
     if (state.busy && state.controller) state.controller.abort();
     el.chat.innerHTML = '';
     state.stick = true;
+    resetConversation();
     setStatus('idle', '未检测');
   });
 
@@ -500,6 +525,7 @@
 
   // ---------------------------------------------------------------- 启动 --
   loadSettings();
+  conversationId = loadConversationId();
   state.baseUrl = normalizeBase(state.baseUrl) || 'http://localhost:8080';
   el.baseUrl.value = state.baseUrl;
   setMode(state.mode);

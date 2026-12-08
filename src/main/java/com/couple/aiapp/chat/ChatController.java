@@ -35,12 +35,12 @@ public class ChatController {
 
     /**
      * 同步对话。
-     * 请求体示例：{"message": "你好"}
+     * 请求体示例：{"message": "你好", "conversationId": "xxx"}
      */
     @PostMapping
     public ChatResponse chat(@RequestBody ChatRequest request) {
         String message = requireMessage(request);
-        return new ChatResponse(chatService.chat(message));
+        return new ChatResponse(chatService.chat(message, request.conversationId()));
     }
 
     /**
@@ -51,7 +51,7 @@ public class ChatController {
         if (!StringUtils.hasText(message)) {
             throw new IllegalArgumentException("message 不能为空");
         }
-        return new ChatResponse(chatService.chat(message.trim()));
+        return new ChatResponse(chatService.chat(message.trim(), null));
     }
 
     /**
@@ -59,7 +59,7 @@ public class ChatController {
      */
     @PostMapping(value = "/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     public Flux<String> stream(@RequestBody ChatRequest request) {
-        return chatService.stream(requireMessage(request));
+        return chatService.stream(requireMessage(request), request.conversationId());
     }
 
     private String requireMessage(ChatRequest request) {
